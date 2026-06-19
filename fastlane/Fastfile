@@ -25,7 +25,7 @@ platform :ios do
 
   desc 'Run tests'
   lane :test do
-    xcodegen
+    generate_project
     run_tests(
       fail_build: false,
       result_bundle: true
@@ -70,7 +70,12 @@ platform :ios do
   end
 
   lane :code_signing do |options|
-    match(readonly: options[:readonly].nil? ? true : options[:readonly])
+    # Development signing: regenerate the profile when new test devices have been
+    # registered so freshly-added devices can install development builds.
+    match(
+      readonly: options[:readonly].nil? ? true : options[:readonly],
+      force_for_new_devices: true
+    )
   end
 
   lane :code_signing_app_store do |options|
@@ -94,7 +99,12 @@ platform :mac do
   end
 
   lane :code_signing do |options|
-    match(readonly: options[:readonly].nil? ? true : options[:readonly])
+    # Development signing: regenerate the profile when new test devices have been
+    # registered so freshly-added devices can install development builds.
+    match(
+      readonly: options[:readonly].nil? ? true : options[:readonly],
+      force_for_new_devices: true
+    )
   end
 
   lane :code_signing_app_store do |options|
